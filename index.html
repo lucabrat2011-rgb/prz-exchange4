@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#329bc3"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png?v=2"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Agenda"><title>Agenda electronică</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f4f4f4;color:#454b50;font-family:Arial,Helvetica,sans-serif}
+.hidden{display:none!important}.topspace{height:60px;background:#101319}
+header{height:89px;background:#329bc3;border-bottom:2px solid #267e9f;color:#fff;display:flex;align-items:center;padding:0 18px;gap:12px;position:sticky;top:0;z-index:4}
+.mark{font-size:48px;font-weight:900;font-style:italic;line-height:1;text-shadow:1px 2px #237b9c}.brand{font-size:23px;line-height:1.05;font-weight:400}
+.install{margin-left:auto;border:1px solid #fff;background:transparent;color:#fff;border-radius:18px;padding:6px 12px;font-size:14px;cursor:pointer}.install+.help{margin-left:0}.help{margin-left:auto;border:0;border-radius:50%;width:29px;height:29px;background:white;color:#329bc3;font-size:21px;font-weight:bold}
+.menu{width:56px;height:53px;border:0;border-radius:4px;background:#237fa1;color:white;font-size:30px;line-height:1;cursor:pointer}
+.profile{margin-left:20px;border:1px solid #b8e3f2;border-radius:28px;padding:6px 11px;display:flex;align-items:center;gap:8px;background:#ffffff20;font-size:19px;white-space:nowrap}
+.initials{width:38px;height:38px;border-radius:50%;background:#fff;color:#329bc3;display:grid;place-items:center;font-weight:bold;font-size:16px}
+.right{margin-left:auto;font-size:25px;display:flex;gap:12px;align-items:center}
+#landing{max-width:1120px;margin:0 auto;background:#fff;padding:34px 26px 48px;border-radius:0 0 22px 22px;box-shadow:0 3px 18px #0000000b}
+.schools{display:block;width:min(100%,760px);height:auto;margin:0 auto 22px}
+.logins{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;margin:0 auto 45px}
+.login{display:block;width:min(37%,270px);min-width:205px;border:0;background:none;padding:0;cursor:pointer;transition:transform .15s}
+.login:hover{transform:scale(1.025)}.login img{display:block;width:100%;height:auto}
+.preview{display:block;width:100%;max-width:980px;height:auto;margin:0 auto 27px;border-radius:22px}
+h1{font-size:clamp(27px,4.2vw,38px);line-height:1.2;color:#176887;margin:26px 0 18px;font-weight:700}
+.intro{font-size:clamp(18px,3vw,24px);line-height:1.6;color:#586970;margin:0 0 26px}
+.video{width:100%;aspect-ratio:16/9;border-radius:22px;background:linear-gradient(135deg,#164c5f,#0d2838);display:flex;align-items:center;justify-content:center;color:#fff;text-align:center}
+.video .play{width:70px;height:50px;border-radius:13px;background:#f00020;display:grid;place-items:center;font-size:26px;margin:0 auto 12px}
+.video strong{font-size:clamp(18px,3vw,27px)}
+#dashboard{max-width:900px;margin:0 auto;padding:56px 14px 50px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));justify-content:center;gap:10px;margin:0 auto 26px;position:sticky;top:89px;z-index:3;background:#f4f4f8;padding:10px 4px 12px;border-radius:0 0 12px 12px;box-shadow:0 5px 12px #00000012}
+.tab{height:126px;border:0;border-radius:30px;color:white;font-size:clamp(16px,2.3vw,25px);font-weight:600;box-shadow:0 7px 10px #00000019;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px}
+.tab .ico{font-size:43px;line-height:1}.agenda{background:#efb16d}.dosar{background:#91b9df}.reu{background:#70b782}.abs{background:#5799cf}.mes{background:#b88bdf}
+.panel{background:#fff;border-radius:9px;padding:23px 18px;margin:0 0 42px;box-shadow:0 7px 13px #00000017}
+.panel h2{font-size:clamp(27px,4vw,38px);font-weight:400;color:#2586cf;margin:0 0 26px}
+.date{font-size:25px;color:#333;font-weight:600;margin-bottom:23px}.task+.date{margin-top:26px}
+.task{font-size:24px;line-height:1.55}.dot{color:#1689d7;font-size:32px;margin-right:10px}.subject{color:#2586cf}
+.grades{list-style:none;margin:0;padding:0}.grades li{display:grid;grid-template-columns:105px 1fr 28px;gap:8px;align-items:baseline;margin:11px 0;font-size:17px;line-height:1.35}
+.grades time{color:#2586cf;white-space:nowrap}.grades b{color:#2586cf;font-size:18px}
+.muted{font-size:17px;color:#777;margin:0 0 10px}.progress{height:11px;background:#e8edf0;border-radius:20px;overflow:hidden;margin-top:13px}.bar{height:100%;width:96%;background:linear-gradient(90deg,#4ba7ed,#41df83);border-radius:20px}
+.data-table{width:100%;border-collapse:collapse;font-size:15px}.data-table td,.data-table th{padding:9px 7px;border-bottom:1px solid #e8edf0;text-align:left}.data-table th{color:#2586cf;background:#f5f9fb}
+.bluehead{background:#87b8e1;color:#fff;text-align:center;padding:13px;border-radius:8px 8px 0 0;font-size:20px}
+.pills{display:flex;gap:7px;margin:12px 0}.pill{flex:1;border:0;padding:10px 4px;border-radius:5px;background:#e1e5e8;color:#52616a}.pill.active{background:#39a7d9;color:white}
+.month{width:100%;border:0;border-radius:17px;background:linear-gradient(100deg,#59addd,#78b8df);color:#fff;text-align:left;padding:18px 22px;margin:8px 0;font-size:21px;display:flex;justify-content:space-between;box-shadow:0 5px 10px #00000014}.month-detail{padding:14px 13px;background:#f7f7f7;border:0;border-radius:0 0 18px 18px;margin:-5px 0 13px;color:#65747c}.absence-card{background:#fff;border-radius:12px;padding:19px 20px;margin:0 0 14px;box-shadow:0 5px 12px #00000012;font-size:18px;color:#444}.absence-card .cal{font-size:25px;color:#278fd1;margin-bottom:10px}.absence-card .line{display:grid;grid-template-columns:minmax(130px,1fr) minmax(0,1.25fr);gap:10px;align-items:start;margin:12px 0;line-height:1.45}.absence-card .line b{font-weight:700}.absence-card .line span{text-align:right;overflow-wrap:anywhere}.absence-summary{background:#eaf6fc!important;border-left:4px solid #259bd0!important;border-radius:12px!important}
+.quick-menu{position:fixed;z-index:8;top:149px;left:14px;background:#fff;box-shadow:0 8px 24px #0003;border-radius:9px;padding:8px;min-width:210px}.quick-menu button{display:block;width:100%;padding:12px;border:0;background:white;text-align:left;color:#42545e;font-size:16px;border-radius:5px;cursor:pointer}.quick-menu button:hover{background:#edf7fb}.month-detail{padding:12px 14px;background:#f7fbfd;border:1px solid #dceaf1;border-radius:7px;margin-bottom:8px;color:#65747c}.msg-empty{padding:17px;background:#fff;border-radius:6px;box-shadow:0 4px 10px #0002;color:#777;font-size:14px}
+.subpage{min-height:300px}
+#footer{background:#e9e6e7;text-align:center;padding:18px;color:#777;font-size:13px;border-top:1px solid #329bc3}
+.overlay{display:none;position:fixed;inset:0;background:#0009;backdrop-filter:blur(4px);z-index:10;align-items:center;justify-content:center;padding:18px}
+.overlay.show{display:flex}.modal{width:min(430px,100%);background:#fff;border-radius:10px;padding:18px 28px 27px;position:relative;box-shadow:0 10px 40px #0004}
+.modal h2{text-align:center;font-size:17px;color:#263b4c;margin:0 0 32px;font-weight:600}
+.close{position:absolute;right:13px;top:9px;border:0;background:none;color:#6b7780;font-size:21px;cursor:pointer}
+.field{margin:0 0 19px}.field label{display:block;font-size:12px;color:#475b6c;margin-bottom:6px}.field label:before{content:"* ";color:#e14b4b}
+.field input{width:100%;height:39px;border:1px solid #d5e0e8;border-radius:6px;padding:8px 11px;font-size:14px;outline:none}
+.field input:focus{border-color:#4b9ce5;box-shadow:0 0 0 2px #4b9ce522}
+.formrow{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#7ca5d0;margin-top:-8px}
+.formrow a{color:#6ca0d5;text-decoration:none}
+.submit{display:block;width:100%;height:42px;margin-top:22px;border:0;border-radius:5px;background:#4a8fdf;color:#fff;font-size:14px;cursor:pointer}
+.register{text-align:center;color:#7893aa;font-size:11px;margin:17px 0 0}
+@media(max-width:650px){.quick-menu{top:145px;left:8px;right:8px}.data-table{font-size:13px}.data-table td,.data-table th{padding:8px 5px}
+ header{height:89px;padding:0 8px;gap:8px}.mark{font-size:39px}.brand{font-size:17px}.help{width:28px;height:28px}
+ #landing{padding:34px 8px 38px;border-radius:0 0 20px 20px}.schools{width:100%;margin-bottom:20px}.logins{gap:8px;margin-bottom:43px}.login{width:44%;min-width:0}.preview{border-radius:19px;margin-bottom:25px}h1{padding:0 18px;margin-top:26px}.intro{padding:0 18px}.video{border-radius:18px}
+ #dashboard{padding:14px 14px 40px}.tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:24px;top:89px}.tab{height:auto;aspect-ratio:1/1;border-radius:25px;font-size:clamp(14px,3.6vw,22px);gap:10px}.tab .ico{font-size:34px}.absence-card{padding:16px 17px;font-size:17px}.absence-card .line{grid-template-columns:minmax(112px,1fr) minmax(0,1.2fr);gap:7px}.month{font-size:19px;padding:17px 19px}
+ .panel{padding:23px 17px;margin-bottom:42px}.panel h2{font-size:clamp(26px,5vw,38px)}.task{font-size:21px}.date{font-size:23px}.grades li{grid-template-columns:95px 1fr 25px;gap:6px;font-size:16px}.grades b{font-size:17px}.muted{font-size:16px}
+ .profile{margin-left:6px;padding:4px 7px;font-size:14px;gap:5px}.initials{width:30px;height:30px}.right{font-size:20px}
+}
+@media(max-width:380px){.profile{font-size:12px}.brand{font-size:15px}.mark{font-size:34px}.tabs{gap:6px}.tab{border-radius:21px}.tab .ico{font-size:30px}.absence-card .line{grid-template-columns:1fr 1fr}}
+
+/* Ajustări vizuale după referința video: navigare fixă și grila Evaluări */
+#appHeader{height:73px;min-height:73px;padding:0 15px;gap:12px}
+#appHeader .menu{width:58px;height:45px;border-radius:3px;font-size:28px}
+#appHeader .brand{font-size:21px;line-height:1.02}
+#appHeader .profile{margin-left:25px;padding:5px 10px;font-size:19px}
+#appHeader .initials{width:38px;height:38px}
+#appHeader .right{font-size:24px}
+#dashboard{max-width:100%;padding:18px 14px 40px}
+.tabs{position:sticky;top:73px;z-index:6;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:0 -14px 28px;padding:18px 18px 18px;background:#f4f4f8;border-radius:0;box-shadow:0 8px 16px #00000012}
+.tab{height:130px;border-radius:30px;font-size:24px;gap:10px;box-shadow:0 7px 11px #00000020}
+.tab .ico{font-size:43px}
+#subPage{background:transparent;box-shadow:none;padding:20px 0;margin:0}
+#subPage h2{color:#579bd4;font-size:36px;font-weight:400;text-align:center;margin:4px 0 14px}
+.evaluari-title{height:54px;background:#70b77e;color:#fff;text-align:center;font-size:22px;padding:13px;border-radius:8px 8px 0 0;margin:0 0 0}
+.semester-block{margin:0 0 20px;background:#fff;padding:0 0 18px;box-shadow:0 5px 14px #0000000c}
+.semester-toggle{width:100%;height:76px;border:0;background:linear-gradient(100deg,#e7f5e9,#d9efdf);color:#286c3b;text-align:left;padding:0 28px;font-size:23px;font-weight:700;display:flex;align-items:center;gap:16px}
+.semester-arrow{width:43px;height:34px;border:1px solid #d4d9d5;background:#f8faf8;color:#39443d;border-radius:3px;display:grid;place-items:center;font-size:19px}
+.semester-content{padding:7px 7px 0}
+.grade-grid{width:100%;table-layout:fixed;border-collapse:collapse;background:#fff;font-size:19px;color:#5b5b5b}
+.grade-grid th,.grade-grid td{border:1px solid #e2e5e6;text-align:left;vertical-align:top;padding:17px 19px;overflow-wrap:anywhere}
+.grade-grid th{height:86px;background:#f0f0f0;color:#555;font-size:19px;font-weight:600;text-align:center;vertical-align:middle}
+.grade-grid th:nth-child(1){width:28%}.grade-grid th:nth-child(2){width:34%}.grade-grid th:nth-child(3){width:38%}
+.grade-grid td{min-height:62px;line-height:1.45}
+.grade-grid td:first-child{font-weight:600;color:#555}
+.grade-grid .help-dot{display:inline-grid;place-items:center;width:30px;height:30px;border:2px solid #b9e3f6;border-radius:50%;color:#299bd0;font-size:19px;margin-left:9px;vertical-align:middle}
+.grade-grid td:last-child{text-align:center}
+#footer{margin-top:0}
+@media(max-width:760px){
+ #appHeader{height:73px;min-height:73px;padding:0 15px;gap:10px}
+ #appHeader .brand{font-size:20px}
+ #appHeader .profile{margin-left:20px;padding:4px 9px;font-size:18px}
+ #appHeader .initials{width:36px;height:36px}
+ #dashboard{padding:18px 14px 35px}
+ .tabs{top:73px;gap:18px;padding:18px 18px;margin:0 -14px 28px}
+ .tab{height:auto;aspect-ratio:1/0.88;border-radius:29px;font-size:23px;gap:9px}
+ .tab .ico{font-size:42px}
+ #subPage{padding-top:20px}
+ .evaluari-title{height:54px;font-size:22px}
+ .semester-toggle{height:75px;font-size:23px;padding:0 28px}
+ .grade-grid{font-size:19px}
+ .grade-grid th{font-size:19px;padding:16px 9px;height:86px}
+ .grade-grid td{padding:17px 19px;line-height:1.45}
+}
+@media(max-width:430px){
+ #appHeader{padding:0 8px;gap:7px}
+ #appHeader .menu{width:42px;height:43px}
+ #appHeader .mark{width:38px!important;height:38px!important}
+ #appHeader .brand{font-size:16px}
+ #appHeader .profile{margin-left:5px;padding:3px 7px;font-size:14px;gap:5px}
+ #appHeader .initials{width:30px;height:30px;font-size:13px}
+ #appHeader .right{font-size:19px;gap:6px}
+ .tabs{gap:8px;padding:14px 9px;margin-left:-14px;margin-right:-14px}
+ .tab{border-radius:22px;font-size:16px;aspect-ratio:1/0.9;gap:7px}
+ .tab .ico{font-size:30px}
+ #subPage h2{font-size:29px}
+ .evaluari-title{height:44px;font-size:18px;padding:10px}
+ .semester-toggle{height:58px;font-size:18px;padding:0 15px}
+ .semester-arrow{width:32px;height:28px;font-size:16px}
+ .semester-content{padding:5px 4px 0}
+ .grade-grid{font-size:14px}
+ .grade-grid th{font-size:14px;padding:10px 5px;height:65px}
+ .grade-grid td{padding:12px 10px;line-height:1.4}
+ .grade-grid th:nth-child(1){width:28%}.grade-grid th:nth-child(2){width:34%}.grade-grid th:nth-child(3){width:38%}
+ .grade-grid .help-dot{width:19px;height:19px;font-size:12px;margin-left:3px}
+}
+
+</style></head>
+<body>
+<div class="topspace"></div>
+<header id="landingHeader"><img class="mark" src="icons/icon-192.png" alt="Logo" style="width:1em;height:1em;flex:none;background:none;border:0;padding:0;object-fit:contain"><div class="brand">Agenda electronică</div><button class="install hidden" id="installBtn" onclick="installApp()">⬇ Instalează</button><button class="help" onclick="alert('Ajutor')">?</button></header>
+<section id="landing">
+ <img class="schools" src="assets/school_choices.jpg" alt="Învățământ General și Învățământ Profesional Tehnic">
+ <div class="logins">
+  <button class="login" onclick="openLogin()" aria-label="Părinte"><img src="assets/parent_button.jpg" alt="Părinte — Acces pentru părinți"></button>
+  <button class="login" onclick="openLogin()" aria-label="Elev"><img src="assets/student_button.jpg" alt="Elev — Acces pentru elevi"></button>
+ </div>
+ <img class="preview" src="assets/platform_preview.jpg" alt="Agenda electronică">
+ <h1>Descoperă Agenda electronică, învățământul general</h1>
+ <p class="intro">Urmărește ghidul video și află cum pot fi consultate rapid notele, absențele, orarul și mesajele școlare.</p>
+ <div class="video"><div><div class="play">▶</div><strong>Agenda SIME, învățământul general</strong></div></div>
+</section>
+<header id="appHeader" class="hidden">
+ <button class="menu" onclick="toggleMenu()">☰</button><img class="mark" src="icons/icon-192.png" alt="Logo" style="width:1em;height:1em;flex:none;background:none;border:0;padding:0;object-fit:contain"><div class="brand">Agenda<br>electronică</div>
+ <div class="profile"><span class="initials">LB</span><span>Luca B.</span></div><div class="right"><button class="help" onclick="toggleProfile()" aria-label="Profil">♙</button><span onclick="toggleProfile()" style="cursor:pointer">⌄</span></div>
+</header>
+<main id="dashboard" class="hidden">
+ <nav id="quickMenu" class="quick-menu hidden"><button onclick="showPage('Agenda')">🗓️ Agenda</button><button onclick="showPage('Dosar')">📁 Dosar</button><button onclick="showPage('Reușita')">🏅 Reușita</button><button onclick="showPage('Absențe')">📋 Absențe</button><button onclick="showPage('Mesaje')">💬 Mesaje</button><button onclick="logout()">↪ Ieșire</button></nav>
+ <div class="tabs">
+  <button class="tab dosar" onclick="showPage('Dosar')"><span class="ico">📁</span>Dosar</button>
+  <button class="tab reu" onclick="showPage('Reușita')"><span class="ico">🏅</span>Reușita</button>
+  <button class="tab abs" onclick="showPage('Absențe')"><span class="ico">📋</span>Absențe</button>
+  <button class="tab mes" onclick="showPage('Mesaje')"><span class="ico">💬</span>Mesaje</button>
+ </div>
+ <div id="homeContent"></div>
+ <section id="subPage" class="panel subpage hidden"></section>
+</main>
+<footer id="footer" class="hidden"><span id="footInst">Liceul Teoretic „Vasile Alecsandri”</span><br><a href="#" style="color:#3c9ac9">Contacte</a></footer>
+<div class="overlay" id="overlay"><div class="modal">
+ <button class="close" onclick="closeLogin()">×</button><h2>Autentificare | Învățământul general</h2>
+ <form id="loginForm" method="post" action="/"><div class="field"><label for="username">Nume utilizator</label><input id="username" name="username" required autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+ <div class="field"><label for="password">Parola</label><div style="display:flex;gap:6px"><input id="password" name="password" type="password" autocomplete="current-password" required style="flex:1"><button type="button" class="pill" onclick="togglePassword()">Arată</button></div></div>
+ <div class="formrow"><span>ⓘ</span><a href="#" onclick="return false">Ai uitat parola?</a></div>
+ <button class="submit" type="submit">Autentificare</button></form>
+ </div></div>
+<script src="common.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+function openLogin(){ $('overlay').classList.add('show'); setTimeout(()=>$('username').focus(),80); }
+function closeLogin(){ $('overlay').classList.remove('show'); }
+function togglePassword(){const p=$('password');p.type=p.type==='password'?'text':'password';}
+$('loginForm').addEventListener('submit',function(e){
+ e.preventDefault();
+ if($('username').value.trim().toLowerCase()==='admin'){adminLogin($('password').value);return;}
+ if(!DATA){alert('Datele nu s-au putut încărca. Reîncarcă pagina.');return;}
+ const dn=(DATA.student.displayName||DATA.student.name||'Elev');
+ const ini=dn.split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
+ $('appHeader').querySelector('.profile').innerHTML='<span class="initials">'+escapeHtml(ini)+'</span><span>'+escapeHtml(dn)+'</span>';
+ $('footInst').textContent=DATA.student.institution||'';
+ renderHome();
+ if(window.PasswordCredential){navigator.credentials.store(new PasswordCredential({id:$('username').value.trim(),password:$('password').value})).catch(()=>{});}
+ closeLogin();$('landingHeader').classList.add('hidden');$('landing').classList.add('hidden');$('appHeader').classList.remove('hidden');$('dashboard').classList.remove('hidden');$('footer').classList.remove('hidden');$('password').value='';$('quickMenu').classList.add('hidden');window.scrollTo(0,0);
+});
+async function adminLogin(pw){
+ try{
+  const r=await fetch('/api/data?check=1',{method:'PUT',headers:{'x-admin-password':pw}});
+  if(r.status===401){alert('Parolă greșită.');return;}
+  if(!r.ok||!(r.headers.get('content-type')||'').includes('json')){const j=await r.json().catch(()=>({}));alert(j.error||'Serverul de salvare nu este activ.');return;}
+  sessionStorage.setItem('agPw',pw);location.href='admin.html';
+ }catch(e){alert('Nu m-am putut conecta la server.');}
+}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('overlay').addEventListener('click',e=>{if(e.target.id==='overlay')closeLogin()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLogin()});
+function toggleMenu(){$('quickMenu').classList.toggle('hidden');}
+function toggleProfile(){$('quickMenu').classList.toggle('hidden');}
+function logout(){ $('dashboard').classList.add('hidden');$('appHeader').classList.add('hidden');$('footer').classList.add('hidden');$('landingHeader').classList.remove('hidden');$('landing').classList.remove('hidden');$('quickMenu').classList.add('hidden');window.scrollTo(0,0); }
+let DATA=null,deferredPrompt=null;
+const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(!standalone)$('installBtn').classList.remove('hidden');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;});
+window.addEventListener('appinstalled',()=>$('installBtn').classList.add('hidden'));
+function installApp(){
+ if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.finally(()=>{deferredPrompt=null;});return;}
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ alert(ios?'Pe iPhone/iPad: apasă butonul Partajare (pătratul cu săgeată) → „Adaugă pe ecranul principal”.':'Deschide meniul browserului (⋮) → „Instalează aplicația” sau „Adaugă pe ecranul de pornire”.');
+}
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+async function loadData(){
+ for(const url of ['/api/data','data.json']){
+  try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)continue;const j=await r.json();if(j&&Array.isArray(j.subjects)){DATA=j;return;}}catch(e){}
+ }
+}
+loadData();
+const esc=AG.esc;
+function table(rows,headers){return '<table class="data-table">'+(headers?'<tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr>':'')+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>';}
+function renderHome(){
+ const today=AG.today();
+ const up=AG.sortByDate((DATA.tasks||[]).filter(t=>t.date>=today));
+ const groups={};up.forEach(t=>(groups[t.date]=groups[t.date]||[]).push(t));
+ const tasksHtml=Object.keys(groups).length?Object.keys(groups).map(d=>'<div class="date">'+AG.fmtDate(d)+'</div>'+groups[d].map(t=>'<div class="task"><span class="dot">•</span><span class="subject">'+esc(t.subject)+':</span> '+esc(t.text)+'</div>').join('')).join(''):'<p class="muted">Nu există sarcini de învățare.</p>';
+ const rec=AG.recentGrades(DATA,5);
+ const att=AG.attendance(DATA);
+ const rep=(DATA.replaced||[]).filter(r=>r.date>=today);
+ $('homeContent').innerHTML=
+ '<section class="panel"><h2>Sarcini de învățare</h2>'+tasksHtml+'</section>'+
+ '<section class="panel"><h2>Performanță</h2><p class="muted">Note recente:</p>'+(rec.length?'<ul class="grades">'+rec.map(g=>'<li><time>'+AG.fmtDate(g.date)+'</time><span>'+esc(g.subject)+':</span><b>'+esc(g.value)+'</b></li>').join('')+'</ul>':'<p class="muted">Nu există note.</p>')+
+ (att===null?'':'<p class="muted" style="margin-top:16px">Prezență: '+att+'%</p><div class="progress"><div class="bar" style="width:'+att+'%"></div></div>')+'</section>'+
+ '<section class="panel"><h2>Lecții înlocuite</h2>'+(rep.length?rep.map(r=>'<div class="task" style="font-size:18px;margin-bottom:10px"><b>'+AG.fmtDate(r.date)+'</b> — <span class="subject">'+esc(r.subject)+'</span>'+(r.note?': '+esc(r.note):'')+'</div>').join(''):'<div style="text-align:center;color:#6cb58b;font-size:36px">●</div><p style="text-align:center;font-size:13px">Nu există lecții înlocuite pentru perioada curentă</p>')+'</section>';
+}
+function reusitaTable(n){
+ const rows=DATA.subjects.map(s=>{
+  const gs=AG.gradesIn(s,n);
+  return '<tr><td>'+esc(s.name)+'</td><td>'+(gs.length?gs.map(g=>esc(g.value)).join(', '):'')+'</td><td></td></tr>';
+ }).join('');
+ return '<div class="semester-content"><table class="data-table grade-grid"><thead><tr><th>Disciplina <span class="help-dot">?</span></th><th>Lista notelor <span class="help-dot">?</span></th><th>Media semestrială <span class="help-dot">?</span></th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function reusitaHtml(){
+ return '<div class="evaluari-title">Evaluări</div>'+
+  '<section class="semester-block"><button class="semester-toggle" onclick="toggleSemester(this)"><span class="semester-arrow">▾</span>Semestrul I</button><div class="semester-panel">'+reusitaTable(1)+'</div></section>'+
+  '<section class="semester-block"><button class="semester-toggle" onclick="toggleSemester(this)"><span class="semester-arrow">▸</span>Semestrul II</button><div class="semester-panel hidden">'+reusitaTable(2)+'</div></section>';
+}
+function toggleSemester(btn){
+ const panel=btn.nextElementSibling;
+ panel.classList.toggle('hidden');
+ btn.querySelector('.semester-arrow').textContent=panel.classList.contains('hidden')?'▸':'▾';
+}
+function absSummaryHtml(mode){
+ if(mode===0){const a=AG.absCount(DATA,1),b=AG.absCount(DATA,2);return '<b>Absențe cumulative</b>'+table([['Motivate',a.mot,b.mot],['Nemotivate',a.nemot,b.nemot],['Total',a.total,b.total]],['','Sem. 1','Sem. 2']);}
+ const rows=AG.absBySubject(DATA).map(([k,v])=>[esc(k),v]);
+ return '<b>Absențe pe discipline</b>'+(rows.length?table(rows,['Disciplina','Total']):'<p class="muted" style="font-size:15px">Nu sunt absențe.</p>');
+}
+function showPage(name){
+ const home=$('homeContent'),sub=$('subPage');home.classList.add('hidden');sub.classList.remove('hidden');
+ if(name==='Agenda'){home.classList.remove('hidden');sub.classList.add('hidden');}
+ else if(name==='Dosar'){
+  const st=DATA.student;
+  sub.innerHTML='<h2>Dosarul elevului</h2><div class="bluehead">Date personale</div>'+table([['Nume, prenume',esc(st.name)],['Clasa',esc(st.class)],['Instituția',esc(st.institution)],['Diriginte',esc(st.formTeacher)]])+ '<div class="bluehead" style="margin-top:20px">Discipline școlare și echipa didactică</div>'+table((DATA.teachers||[]).map(t=>[esc(t.subject),esc(t.name)]),['Disciplina școlară','Cadrul didactic']);
+ }
+ else if(name==='Reușita'){
+  sub.innerHTML=reusitaHtml();
+ }
+ else if(name==='Absențe'){
+  const months=[['Septembrie',2026,9],['Octombrie',2026,10],['Noiembrie',2026,11],['Decembrie',2026,12],['Ianuarie',2027,1],['Februarie',2027,2],['Martie',2027,3],['Aprilie',2027,4],['Mai',2027,5]];
+  // anul școlar se deduce din date: septembrie–decembrie = anul primei absențe/note, ianuarie–mai = anul următor
+  let y0=2026;const all=[].concat((DATA.absences||[]).map(a=>a.date),DATA.subjects.flatMap(s=>(s.grades||[]).map(g=>g.date))).filter(Boolean).sort();
+  if(all.length){const f=all[0];y0=+f.slice(0,4)-(+f.slice(5,7)<9?1:0);}
+  sub.innerHTML='<h2 style="text-align:center">Frecvența elevului</h2><div class="pills"><button class="pill active" onclick="absenceMode(this,0)">Zilnică</button><button class="pill" onclick="absenceMode(this,1)">Discipline școlare</button></div><div id="absenceSummary" class="panel absence-summary" style="background:#eaf6fc;margin:10px 0">'+absSummaryHtml(0)+'</div>'+months.map(([nm,_y,mo])=>{
+   const yr=mo>=9?y0:y0+1;const key=yr+'-'+String(mo).padStart(2,'0');
+   const list=AG.sortByDate((DATA.absences||[]).filter(a=>String(a.date).startsWith(key)).slice());
+   const cards=list.length?list.map(a=>'<article class="absence-card"><div class="cal">🗓️</div><div class="line"><b>Data lecției:</b><span>'+AG.fmtDate(a.date)+'</span></div><div class="line"><b>Lecția:</b><span>'+(a.lesson||'—')+'</span></div><div class="line"><b>Disciplina:</b><span>'+esc(a.subject)+'</span></div><div class="line"><b>Absență:</b><span>'+esc(a.status).toLowerCase().replace('ă','a')+'</span></div><div class="line"><b>Absențe cumulative:</b><span>'+((a.cumulative)||'')+'</span></div></article>').join(''):'Nu sunt absențe înregistrate pentru această lună.';
+   return '<button class="month" onclick="toggleMonth(this)">'+nm+' '+yr+' <span>＋</span></button><div class="month-detail hidden">'+cards+'</div>';}).join('');
+ }
+ else if(name==='Mesaje'){
+  const ms=AG.sortByDate((DATA.messages||[]).slice()).reverse();
+  sub.innerHTML='<h2>Mesaje</h2>'+(ms.length?ms.map(m=>'<div class="msg-empty" style="margin-bottom:12px;color:#454b50;font-size:16px"><b style="color:#2586cf">'+esc(m.from)+'</b> <span style="float:right;font-size:13px;color:#999">'+AG.fmtDate(m.date)+'</span><div style="margin-top:8px;line-height:1.5">'+esc(m.text).replace(/\n/g,'<br>')+'</div></div>').join(''):'<div class="msg-empty">Nu sunt mesaje noi.</div><div class="msg-empty" style="margin-top:12px">Aici vor apărea mesajele de la diriginte și cadrele didactice.</div>');
+ }
+ $('quickMenu').classList.add('hidden');window.scrollTo(0,0);
+}
+function switchSemester(btn,n){document.querySelectorAll('#subPage .pill').forEach(x=>x.classList.remove('active'));btn.classList.add('active');$('semesterContent').innerHTML=reusitaHtml(n);}
+function absenceMode(btn,n){document.querySelectorAll('#subPage .pills .pill').forEach(x=>x.classList.remove('active'));btn.classList.add('active');$('absenceSummary').innerHTML=absSummaryHtml(n);}
+function toggleMonth(btn){const detail=btn.nextElementSibling;detail.classList.toggle('hidden');btn.querySelector('span').textContent=detail.classList.contains('hidden')?'＋':'−';}
+</script></body></html>

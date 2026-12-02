@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin — Agenda electronică</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f8;color:#33424c;font:15px/1.4 Arial,Helvetica,sans-serif}
+.hidden{display:none!important}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit;border:1px solid #cfdbe3;border-radius:6px;padding:7px 9px;background:#fff;min-width:0;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid #4b9ce540;border-color:#4b9ce5}
+textarea{resize:vertical;min-height:60px}
+.btn{border:0;border-radius:6px;padding:8px 14px;background:#329bc3;color:#fff;white-space:nowrap}
+.btn:hover{background:#2a86aa}.btn.ghost{background:#e4eef4;color:#2d5d73}.btn.ghost:hover{background:#d5e5ee}
+.btn.danger{background:#fff;color:#c24141;border:1px solid #efc7c7;padding:6px 10px}.btn.danger:hover{background:#fdeeee}
+.btn:disabled{opacity:.45;cursor:default}
+/* login */
+#login{max-width:380px;margin:12vh auto;background:#fff;padding:28px;border-radius:12px;box-shadow:0 6px 28px #0001}
+#login h1{margin:0 0 4px;font-size:22px;color:#176887}#login p{margin:0 0 18px;color:#68808d;font-size:14px}
+#login .btn{width:100%;margin-top:12px;padding:10px}
+.err{color:#c24141;font-size:13px;margin-top:10px}
+/* app */
+header{background:#329bc3;color:#fff;display:flex;align-items:center;gap:14px;padding:0 18px;height:56px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0002}
+header .t{font-size:18px;font-weight:700}header .sp{flex:1}
+header .st{font-size:13px;opacity:.95}
+header .btn{background:#fff;color:#237fa1}header .btn:hover{background:#eaf6fb}
+header .btn.save{background:#2fb36b;color:#fff}header .btn.save:disabled{background:#ffffff40;color:#fff}
+header a{color:#fff;font-size:14px}
+nav{display:flex;gap:4px;padding:12px 18px 0;overflow-x:auto;max-width:1100px;margin:0 auto}
+nav button{border:0;background:#dfeaf0;color:#4d6b7a;padding:10px 16px;border-radius:8px 8px 0 0;white-space:nowrap}
+nav button.on{background:#fff;color:#176887;font-weight:700}
+main{max-width:1100px;margin:0 auto;background:#fff;padding:22px 18px 40px;min-height:60vh;border-radius:0 0 10px 10px;box-shadow:0 3px 16px #0000000d}
+h2{margin:0 0 14px;font-size:20px;color:#176887}h3{margin:22px 0 10px;font-size:16px;color:#2d5d73}
+.hint{color:#68808d;font-size:13px;margin:-6px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.f label{display:block;font-size:12px;color:#5c7684;margin-bottom:4px}
+.quick{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:#eef6fa;border:1px solid #d6e7ef;padding:12px;border-radius:9px;margin-bottom:18px}
+.quick .f{flex:1;min-width:140px}.quick .f.sm{flex:0 0 150px}
+table.ed{width:100%;border-collapse:collapse}
+table.ed th{text-align:left;font-size:12px;color:#5c7684;font-weight:600;padding:6px 6px;border-bottom:2px solid #e1ebf0}
+table.ed td{padding:5px 6px;border-bottom:1px solid #edf2f5;vertical-align:top}
+.badge{display:inline-block;padding:3px 8px;border-radius:10px;background:#e4eef4;color:#2d5d73;font-size:12px;white-space:nowrap}
+.badge.n{background:#fdeaea;color:#b13a3a}.badge.m{background:#e3f5ea;color:#2a7a4b}
+.split{display:grid;grid-template-columns:260px 1fr;gap:20px}
+.slist{display:flex;flex-direction:column;gap:4px;max-height:560px;overflow:auto}
+.slist button{text-align:left;border:1px solid #e1ebf0;background:#fff;padding:9px 11px;border-radius:7px;display:flex;justify-content:space-between;gap:8px;color:#33424c}
+.slist button.on{background:#329bc3;color:#fff;border-color:#329bc3}
+.slist small{opacity:.75}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.stat{background:#f3f8fb;border:1px solid #dfeaf0;border-radius:8px;padding:8px 14px}.stat b{display:block;font-size:20px;color:#176887}.stat span{font-size:12px;color:#68808d}
+.empty{color:#8a9ca6;padding:14px 4px}
+.row-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#263b4c;color:#fff;padding:10px 18px;border-radius:8px;z-index:20;box-shadow:0 4px 18px #0004}
+@media(max-width:760px){.split{grid-template-columns:1fr}.slist{max-height:200px}header .st{display:none}}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <h1>Admin agendă</h1>
+  <p>Introdu parola de administrator.</p>
+  <form id="loginForm">
+    <input id="pw" type="password" placeholder="Parola" autocomplete="current-password" required autofocus>
+    <button class="btn" type="submit">Intră</button>
+  </form>
+  <div class="err" id="loginErr"></div>
+  <div id="offlineBox" class="hidden" style="margin-top:14px;font-size:13px;color:#68808d">
+    Serverul de salvare nu răspunde (funcțiile Netlify nu sunt active).
+    <button class="btn ghost" id="offlineBtn" style="margin-top:8px;width:100%">Continuă fără server (doar export JSON)</button>
+  </div>
+</section>
+
+<div id="app" class="hidden">
+  <header>
+    <span class="t">Admin · Agenda electronică</span>
+    <span class="sp"></span>
+    <span class="st" id="status"></span>
+    <a href="index.html" target="_blank">Vezi agenda ↗</a>
+    <button class="btn save" id="saveBtn" disabled>Salvează</button>
+  </header>
+  <nav id="tabs"></nav>
+  <main id="view"></main>
+</div>
+<div id="toast" class="hidden"></div>
+
+<script src="common.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = AG.esc;
+let D = null, PW = '', offline = false, dirty = false, tab = 'grades', curSubject = 0;
+let filters = { absSubject: '', absMonth: '' };
+
+/* ---------- încărcare / salvare ---------- */
+async function loadData(){
+  for (const url of ['/api/data', 'data.json']) {
+    try { const r = await fetch(url, {cache:'no-store'}); if (!r.ok) continue; const j = await r.json(); if (j && Array.isArray(j.subjects)) return j; } catch(e){}
+  }
+  return null;
+}
+function normalize(d){
+  d.settings = d.settings || {}; d.student = d.student || {};
+  ['subjects','absences','tasks','replaced','messages','teachers'].forEach(k => d[k] = Array.isArray(d[k]) ? d[k] : []);
+  d.subjects.forEach(s => s.grades = Array.isArray(s.grades) ? s.grades : []);
+  return d;
+}
+function setDirty(v){
+  dirty = v; $('saveBtn').disabled = !v;
+  $('status').textContent = v ? 'Modificări nesalvate' : (offline ? 'Mod fără server' : 'Totul e salvat');
+}
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add('hidden'), 2600); }
+
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('loginErr').textContent = ''; $('offlineBox').classList.add('hidden');
+  const pw = $('pw').value;
+  try {
+    const r = await fetch('/api/data?check=1', { method:'PUT', headers:{'x-admin-password': pw} });
+    const ct = r.headers.get('content-type') || '';
+    if (r.status === 401) { $('loginErr').textContent = 'Parolă greșită.'; return; }
+    if (!ct.includes('json')) throw new Error('no api');
+    if (!r.ok) { const j = await r.json().catch(()=>({})); $('loginErr').textContent = j.error || 'Eroare server.'; return; }
+    PW = pw; offline = false; start();
+  } catch(err) {
+    $('loginErr').textContent = 'Nu m-am putut conecta la server.';
+    $('offlineBox').classList.remove('hidden');
+  }
+});
+(function(){let p=null;try{p=sessionStorage.getItem('agPw');sessionStorage.removeItem('agPw');}catch(e){}
+  if(p){$('pw').value=p;setTimeout(()=>$('loginForm').requestSubmit(),0);}})();
+$('offlineBtn').onclick = () => { offline = true; start(); };
+
+async function start(){
+  const d = await loadData();
+  if (!d) { $('loginErr').textContent = 'Nu am găsit datele (data.json).'; return; }
+  D = normalize(d);
+  $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+  setDirty(false); render();
+}
+
+$('saveBtn').onclick = async () => {
+  if (offline) { exportJson(); return; }
+  $('saveBtn').disabled = true; $('status').textContent = 'Se salvează…';
+  try {
+    const r = await fetch('/api/data', { method:'PUT', headers:{'content-type':'application/json','x-admin-password':PW}, body: JSON.stringify(D) });
+    const j = await r.json().catch(()=>({}));
+    if (!r.ok) throw new Error(j.error || ('Eroare ' + r.status));
+    setDirty(false); toast('Salvat ✔ — agenda este actualizată');
+  } catch(err) { setDirty(true); toast('Eroare la salvare: ' + err.message); }
+};
+window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 's' && D) { e.preventDefault(); if (dirty) $('saveBtn').click(); } });
+
+/* ---------- utilitare UI ---------- */
+function field(label, inner, cls){ return '<div class="f ' + (cls||'') + '"><label>' + label + '</label>' + inner + '</div>'; }
+function subjectOptions(sel, withAll){
+  return (withAll ? '<option value="">Toate disciplinele</option>' : '') +
+    D.subjects.map(s => '<option' + (s.name === sel ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('');
+}
+// tabel editabil generic
+function editor(items, cols, opts){
+  opts = opts || {};
+  if (!items.length) return '<div class="empty">' + (opts.empty || 'Nimic de afișat.') + '</div>';
+  window.__ed = window.__ed || {};
+  const id = opts.id; window.__ed[id] = { items, cols, source: opts.source, after: opts.after };
+  return '<table class="ed"><tr>' + cols.map(c => '<th' + (c.w ? ' style="width:' + c.w + '"' : '') + '>' + c.label + '</th>').join('') + '<th style="width:44px"></th></tr>' +
+    items.map((it, i) => '<tr>' + cols.map((c, ci) => '<td>' + cell(id, i, ci, it, c) + '</td>').join('') +
+      '<td><button class="btn danger" title="Șterge" onclick="delRow(\'' + id + '\',' + i + ')">✕</button></td></tr>').join('') + '</table>';
+}
+function cell(id, i, ci, it, c){
+  const a = ' data-ed="' + id + '" data-i="' + i + '" data-c="' + ci + '"';
+  const v = c.get ? c.get(it) : it[c.k];
+  if (c.type === 'badge') return c.html(it);
+  if (c.type === 'select') {
+    const opts = (typeof c.options === 'function' ? c.options() : c.options);
+    return '<select' + a + '>' + opts.map(o => '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>';
+  }
+  if (c.type === 'textarea') return '<textarea' + a + '>' + esc(v) + '</textarea>';
+  return '<input type="' + (c.type || 'text') + '"' + a + ' value="' + esc(v) + '"' + (c.list ? ' list="' + c.list + '"' : '') + (c.placeholder ? ' placeholder="' + esc(c.placeholder) + '"' : '') + '>';
+}
+document.addEventListener('input', e => {
+  const el = e.target, id = el.dataset && el.dataset.ed; if (!id) return;
+  const ed = window.__ed[id], it = ed.items[+el.dataset.i], c = ed.cols[+el.dataset.c];
+  it[c.k] = el.value; setDirty(true);
+  if (c.refresh) refreshBadges(); // ex. semestrul se schimbă odată cu data
+});
+document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.ed && ['date'].includes(e.target.type)) render(); });
+function delRow(id, i){
+  const ed = window.__ed[id], it = ed.items[i], src = ed.source(), k = src.indexOf(it);
+  if (k >= 0) src.splice(k, 1); setDirty(true); render();
+}
+function refreshBadges(){}
+
+/* ---------- taburi ---------- */
+const TABS = [['grades','Note'],['abs','Absențe'],['tasks','Sarcini'],['replaced','Lecții înlocuite'],['msgs','Mesaje'],['student','Elev'],['teachers','Profesori'],['data','Date']];
+function render(){
+  $('tabs').innerHTML = TABS.map(([k,l]) => '<button class="' + (k===tab?'on':'') + '" onclick="tab=\'' + k + '\';render()">' + l + '</button>').join('');
+  const fn = { grades, abs, tasks, replaced, msgs, student, teachers, data }[tab];
+  const y = window.scrollY; $('view').innerHTML = fn(); window.scrollTo(0, y);
+}
+
+/* ----- Note ----- */
+function grades(){
+  if (curSubject >= D.subjects.length) curSubject = 0;
+  const s = D.subjects[curSubject];
+  const datalist = '<datalist id="gvals">' + ['1','2','3','4','5','6','7','8','9','10','Foarte bine','Bine','Satisfăcător','Admis'].map(v => '<option value="' + v + '">').join('') + '</datalist>';
+  let h = '<h2>Note</h2>' + datalist +
+    '<div class="quick">' + field('Disciplina', '<select id="qgS">' + subjectOptions(s && s.name) + '</select>') +
+    field('Data', '<input type="date" id="qgD" value="' + AG.today() + '">', 'sm') +
+    field('Nota / calificativ', '<input id="qgV" list="gvals" placeholder="ex. 9 sau Bine">', 'sm') +
+    '<button class="btn" onclick="quickGrade()">+ Adaugă notă</button></div>';
+  h += '<div class="split"><div><div class="slist">' + D.subjects.map((x, i) =>
+    '<button class="' + (i === curSubject ? 'on' : '') + '" onclick="curSubject=' + i + ';render()"><span>' + esc(x.name) + '</span><small>' + x.grades.length + '</small></button>').join('') +
+    '</div><div class="row-actions"><button class="btn ghost" onclick="addSubject()">+ Disciplină nouă</button></div></div><div>';
+  if (!s) { h += '<div class="empty">Nu există discipline. Adaugă una.</div>'; }
+  else {
+    h += '<div class="grid" style="margin-bottom:14px">' + field('Denumirea disciplinei', '<input id="sName" value="' + esc(s.name) + '" oninput="renameSubject(this.value)">') + '</div>';
+    h += '<div class="stats"><div class="stat"><b>' + AG.subjectAvg(s, 1) + '</b><span>Media sem. I</span></div><div class="stat"><b>' + AG.subjectAvg(s, 2) + '</b><span>Media sem. II</span></div><div class="stat"><b>' + AG.overallAvg(D, 1) + '</b><span>Media generală sem. I</span></div></div>';
+    const view = s.grades.slice().sort((a,b) => String(a.date).localeCompare(String(b.date)));
+    h += editor(view, [
+      { k:'date', label:'Data', type:'date', w:'160px' },
+      { k:'value', label:'Nota / calificativ', list:'gvals', w:'200px' },
+      { label:'Semestru', type:'badge', html: g => '<span class="badge">Sem. ' + (g.date ? AG.semOf(g.date) : '?') + '</span>' }
+    ], { id:'grades', source: () => s.grades, empty:'Nicio notă la această disciplină.' });
+    h += '<div class="row-actions"><button class="btn ghost" onclick="addGradeRow()">+ Rând nou</button><button class="btn danger" onclick="delSubject()">Șterge disciplina</button></div>';
+  }
+  return h + '</div></div>';
+}
+function quickGrade(){
+  const name = $('qgS').value, d = $('qgD').value, v = $('qgV').value.trim();
+  if (!d || !v) { toast('Completează data și nota.'); return; }
+  const s = D.subjects.find(x => x.name === name); if (!s) return;
+  s.grades.push({ date:d, value:v }); curSubject = D.subjects.indexOf(s); setDirty(true); render(); toast('Notă adăugată la ' + name);
+}
+
+function addGradeRow(){ D.subjects[curSubject].grades.push({ date: AG.today(), value: '' }); setDirty(true); render(); }
+function addSubject(){ const n = prompt('Numele disciplinei:'); if (!n) return; D.subjects.push({ name:n.trim(), grades:[] }); curSubject = D.subjects.length - 1; setDirty(true); render(); }
+function renameSubject(v){
+  const s = D.subjects[curSubject], old = s.name; s.name = v;
+  ['absences','tasks','replaced'].forEach(k => D[k].forEach(a => { if (a.subject === old) a.subject = v; }));
+  setDirty(true);
+}
+function delSubject(){ const s = D.subjects[curSubject]; if (!confirm('Ștergi disciplina „' + s.name + '” cu toate notele ei?')) return; D.subjects.splice(curSubject, 1); setDirty(true); render(); }
+
+/* ----- Absențe ----- */
+function abs(){
+  const subs = D.subjects.map(s => s.name);
+  const months = [...new Set(D.absences.map(a => String(a.date).slice(0,7)).filter(Boolean))].sort();
+  let list = D.absences.slice().sort((a,b) => String(b.date).localeCompare(String(a.date)));
+  if (filters.absSubject) list = list.filter(a => a.subject === filters.absSubject);
+  if (filters.absMonth) list = list.filter(a => String(a.date).startsWith(filters.absMonth));
+  const c1 = AG.absCount(D, 1), c2 = AG.absCount(D, 2), att = AG.attendance(D);
+  let h = '<h2>Absențe</h2><div class="stats"><div class="stat"><b>' + D.absences.length + '</b><span>Total absențe</span></div>' +
+    '<div class="stat"><b>' + (c1.nemot + c2.nemot) + '</b><span>Nemotivate</span></div><div class="stat"><b>' + (c1.mot + c2.mot) + '</b><span>Motivate</span></div>' +
+    '<div class="stat"><b>' + (att === null ? '–' : att + '%') + '</b><span>Prezență (calculată)</span></div></div>' +
+    '<div class="quick">' + field('Data', '<input type="date" id="qaD" value="' + AG.today() + '">', 'sm') +
+    field('Disciplina', '<select id="qaS">' + subjectOptions('') + '</select>') +
+    field('Statut', '<select id="qaT"><option>Nemotivată</option><option>Motivată</option></select>', 'sm') +
+    '<button class="btn" onclick="quickAbs()">+ Adaugă absență</button></div>' +
+    '<div class="quick" style="background:#fff;border-style:dashed">' +
+    field('Filtru disciplină', '<select onchange="filters.absSubject=this.value;render()">' + subjectOptions(filters.absSubject, true) + '</select>') +
+    field('Filtru lună', '<select onchange="filters.absMonth=this.value;render()"><option value="">Toate lunile</option>' + months.map(m => '<option value="' + m + '"' + (m === filters.absMonth ? ' selected' : '') + '>' + AG.MONTHS[+m.slice(5)-1] + ' ' + m.slice(0,4) + '</option>').join('') + '</select>') + '</div>';
+  h += editor(list, [
+    { k:'date', label:'Data', type:'date', w:'160px' },
+    { k:'subject', label:'Disciplina', type:'select', options: () => subs },
+    { k:'status', label:'Statut', type:'select', options:['Nemotivată','Motivată'], w:'160px' }
+  ], { id:'abs', source: () => D.absences, empty:'Nicio absență pentru filtrul ales.' });
+  return h;
+}
+function quickAbs(){
+  const d = $('qaD').value, s = $('qaS').value, t = $('qaT').value;
+  if (!d || !s) { toast('Completează data și disciplina.'); return; }
+  D.absences.push({ date:d, subject:s, status:t }); setDirty(true); render(); toast('Absență adăugată');
+}
+
+/* ----- Sarcini / Lecții înlocuite / Mesaje ----- */
+function tasks(){
+  const list = D.tasks.slice().sort((a,b) => String(b.date).localeCompare(String(a.date)));
+  return '<h2>Sarcini de învățare</h2><p class="hint">Pe prima pagină a agendei apar sarcinile cu data de azi sau din viitor.</p>' +
+    '<div class="quick">' + field('Data', '<input type="date" id="qtD" value="' + AG.today() + '">', 'sm') +
+    field('Disciplina', '<select id="qtS">' + subjectOptions('') + '</select>') +
+    field('Sarcina', '<input id="qtX" placeholder="ce are de făcut elevul">', '') +
+    '<button class="btn" onclick="quickTask()">+ Adaugă</button></div>' +
+    editor(list, [
+      { k:'date', label:'Data', type:'date', w:'160px' },
+      { k:'subject', label:'Disciplina', type:'select', options: () => D.subjects.map(s => s.name), w:'260px' },
+      { k:'text', label:'Sarcina', type:'textarea' }
+    ], { id:'tasks', source: () => D.tasks, empty:'Nicio sarcină.' });
+}
+function quickTask(){ const d=$('qtD').value,s=$('qtS').value,x=$('qtX').value.trim(); if(!d||!x){toast('Completează data și sarcina.');return;} D.tasks.push({date:d,subject:s,text:x}); setDirty(true); render(); }
+
+function replaced(){
+  const list = D.replaced.slice().sort((a,b) => String(b.date).localeCompare(String(a.date)));
+  return '<h2>Lecții înlocuite</h2><div class="row-actions" style="margin:0 0 14px"><button class="btn" onclick="D.replaced.push({date:AG.today(),subject:D.subjects[0]?D.subjects[0].name:\'\',note:\'\'});setDirty(true);render()">+ Adaugă</button></div>' +
+    editor(list, [
+      { k:'date', label:'Data', type:'date', w:'160px' },
+      { k:'subject', label:'Disciplina', type:'select', options: () => D.subjects.map(s => s.name), w:'260px' },
+      { k:'note', label:'Detalii (ex. înlocuit de prof. …)', type:'textarea' }
+    ], { id:'replaced', source: () => D.replaced, empty:'Nicio lecție înlocuită.' });
+}
+function msgs(){
+  const list = D.messages.slice().sort((a,b) => String(b.date).localeCompare(String(a.date)));
+  return '<h2>Mesaje</h2><div class="row-actions" style="margin:0 0 14px"><button class="btn" onclick="D.messages.push({date:AG.today(),from:\'Diriginte\',text:\'\'});setDirty(true);render()">+ Mesaj nou</button></div>' +
+    editor(list, [
+      { k:'date', label:'Data', type:'date', w:'160px' },
+      { k:'from', label:'De la', w:'220px' },
+      { k:'text', label:'Mesaj', type:'textarea' }
+    ], { id:'msgs', source: () => D.messages, empty:'Niciun mesaj.' });
+}
+
+/* ----- Elev / Profesori / Date ----- */
+function student(){
+  const s = D.student;
+  const bind = (k, label) => field(label, '<input value="' + esc(s[k]) + '" oninput="D.student.' + k + '=this.value;setDirty(true)">');
+  return '<h2>Datele elevului</h2><div class="grid">' + bind('name','Nume, prenume (Dosar)') + bind('displayName','Nume afișat în antet (ex. Luca B.)') + bind('class','Clasa') + bind('institution','Instituția') + bind('formTeacher','Diriginte') + '</div>' +
+    '<h3>Prezență</h3><p class="hint">Prezența (%) se calculează automat: 100% − absențe / total lecții.</p><div class="grid">' +
+    field('Total lecții până acum', '<input type="number" min="0" value="' + esc(D.settings.lessonsTotal || '') + '" oninput="D.settings.lessonsTotal=+this.value;setDirty(true)">') + '</div>';
+}
+function teachers(){
+  return '<h2>Profesori</h2><div class="row-actions" style="margin:0 0 14px"><button class="btn" onclick="D.teachers.push({subject:\'\',name:\'\'});setDirty(true);render()">+ Adaugă</button></div>' +
+    editor(D.teachers, [
+      { k:'subject', label:'Disciplina', w:'45%' },
+      { k:'name', label:'Cadrul didactic' }
+    ], { id:'teachers', source: () => D.teachers, empty:'Nu există profesori.' });
+}
+function data(){
+  return '<h2>Date</h2><p class="hint">' + (offline
+      ? 'Ești în mod fără server: modificările nu se salvează online. Exportă data.json și înlocuiește-l în folderul site-ului, apoi republică.'
+      : 'Modificările se salvează pe server cu butonul „Salvează”. Poți face și copie de siguranță.') + '</p>' +
+    '<div class="row-actions"><button class="btn" onclick="exportJson()">⬇ Descarcă data.json</button>' +
+    '<label class="btn ghost" style="display:inline-block">⬆ Importă data.json<input type="file" accept=".json,application/json" hidden onchange="importJson(this.files[0])"></label></div>';
+}
+function exportJson(){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(D, null, 2)], { type:'application/json' }));
+  a.download = 'data.json'; a.click(); URL.revokeObjectURL(a.href);
+}
+function importJson(f){
+  if (!f) return;
+  f.text().then(t => {
+    try { const j = JSON.parse(t); if (!Array.isArray(j.subjects)) throw 0; D = normalize(j); curSubject = 0; setDirty(true); render(); toast('Importat — apasă Salvează pentru a publica'); }
+    catch(e){ toast('Fișier invalid.'); }
+  });
+}
+</script>
+</body>
+</html>

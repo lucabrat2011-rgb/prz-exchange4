@@ -8,7 +8,8 @@
     "formTeacher": "SAGHIN CRISTINA"
   },
   "settings": {
-    "lessonsTotal": 325
+    "lessonsTotal": 325,
+    "informaticaAdded": true
   },
   "teachers": [
     {
@@ -153,6 +154,10 @@
           "value": "9"
         }
       ]
+    },
+    {
+      "name": "Informatica",
+      "grades": []
     },
     {
       "name": "Istoria românilor și universală",

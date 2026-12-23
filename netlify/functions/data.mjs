@@ -25,12 +25,24 @@ function validate(d) {
   return null;
 }
 
+// Adaugă o singură dată „Informatica” în datele deja salvate. Marcajul din settings se păstrează
+// la salvarea din admin, deci disciplina nu reapare dacă este ștearsă ulterior.
+export function addInformatica(d) {
+  if (!Array.isArray(d.subjects) || d.settings?.informaticaAdded) return d;
+  d.settings = { ...d.settings, informaticaAdded: true };
+  if (!d.subjects.some((s) => /^informatic[aă]$/i.test(String(s.name).trim()))) {
+    const i = d.subjects.findIndex((s) => s.name === "Geografie");
+    d.subjects.splice(i < 0 ? d.subjects.length : i + 1, 0, { name: "Informatica", grades: [] });
+  }
+  return d;
+}
+
 export default async (req) => {
   const store = getStore("agenda");
 
   if (req.method === "GET") {
     const data = await store.get("data", { type: "json" });
-    return data ? json(data) : json({ error: "Nu există date salvate" }, 404);
+    return data ? json(addInformatica(data)) : json({ error: "Nu există date salvate" }, 404);
   }
 
   if (req.method === "PUT") {

@@ -234,7 +234,7 @@ function renderHome(){
 function reusitaTable(n){
  const rows=DATA.subjects.map(s=>{
   const gs=AG.gradesIn(s,n);
-  return '<tr><td>'+esc(s.name)+'</td><td>'+(gs.length?gs.map(g=>esc(g.value)).join(', '):'')+'</td><td></td></tr>';
+  return '<tr><td>'+esc(s.name)+'</td><td>'+(gs.length?gs.map(g=>esc(g.value)).join(', '):'')+'</td><td>'+esc(AG.setAvg(s,n))+'</td></tr>';
  }).join('');
  return '<div class="semester-content"><table class="data-table grade-grid"><thead><tr><th>Disciplina <span class="help-dot">?</span></th><th>Lista notelor <span class="help-dot">?</span></th><th>Media semestrială <span class="help-dot">?</span></th></tr></thead><tbody>'+rows+'</tbody></table></div>';
 }

@@ -20,6 +20,8 @@ const AG = {
     if (nums.length) return AG.fmtNum(nums.reduce((a,b) => a+b, 0) / nums.length);
     return gs.length ? String(gs[gs.length-1].value) : '–';
   },
+  // media pusă manual din admin (subject.avg = { "1": "8,5", "2": "9" }); '' dacă nu e pusă
+  setAvg(subject, sem){ return String((subject.avg || {})[sem] ?? '').trim(); },
   overallAvg(data, sem){
     const avgs = data.subjects.map(s => {
       const nums = AG.gradesIn(s, sem).map(g => AG.num(g.value)).filter(n => n !== null);

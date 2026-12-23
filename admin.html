@@ -208,14 +208,19 @@ function grades(){
     '<div class="quick">' + field('Disciplina', '<select id="qgS">' + subjectOptions(s && s.name) + '</select>') +
     field('Data', '<input type="date" id="qgD" value="' + AG.today() + '">', 'sm') +
     field('Nota / calificativ', '<input id="qgV" list="gvals" placeholder="ex. 9 sau Bine">', 'sm') +
-    '<button class="btn" onclick="quickGrade()">+ Adaugă notă</button></div>';
+    '<button class="btn" onclick="quickGrade()">+ Adaugă notă</button></div>' +
+    '<div class="quick">' + field('Disciplina', '<select id="qmS">' + subjectOptions(s && s.name) + '</select>') +
+    field('Semestrul', '<select id="qmN">' + [[1,'Semestrul I'],[2,'Semestrul II']].map(([n, l]) => '<option value="' + n + '"' + (n === AG.semOf(AG.today()) ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>', 'sm') +
+    field('Media', '<input id="qmV" list="gvals" placeholder="ex. 8,5 sau Bine">', 'sm') +
+    '<button class="btn" onclick="quickAvg()">+ Medie</button></div>';
   h += '<div class="split"><div><div class="slist">' + D.subjects.map((x, i) =>
     '<button class="' + (i === curSubject ? 'on' : '') + '" onclick="curSubject=' + i + ';render()"><span>' + esc(x.name) + '</span><small>' + x.grades.length + '</small></button>').join('') +
     '</div><div class="row-actions"><button class="btn ghost" onclick="addSubject()">+ Disciplină nouă</button></div></div><div>';
   if (!s) { h += '<div class="empty">Nu există discipline. Adaugă una.</div>'; }
   else {
-    h += '<div class="grid" style="margin-bottom:14px">' + field('Denumirea disciplinei', '<input id="sName" value="' + esc(s.name) + '" oninput="renameSubject(this.value)">') + '</div>';
-    h += '<div class="stats"><div class="stat"><b>' + AG.subjectAvg(s, 1) + '</b><span>Media sem. I</span></div><div class="stat"><b>' + AG.subjectAvg(s, 2) + '</b><span>Media sem. II</span></div><div class="stat"><b>' + AG.overallAvg(D, 1) + '</b><span>Media generală sem. I</span></div></div>';
+    h += '<div class="grid" style="margin-bottom:14px">' + field('Denumirea disciplinei', '<input id="sName" value="' + esc(s.name) + '" oninput="renameSubject(this.value)">') +
+      [[1,'I'],[2,'II']].map(([n, l]) => field('Media pusă sem. ' + l + ' (apare în agendă)', '<input id="avg' + n + '" value="' + esc(AG.setAvg(s, n)) + '" placeholder="nu e pusă" oninput="editAvg(' + n + ',this.value)">')).join('') + '</div>';
+    h += '<div class="stats"><div class="stat"><b>' + AG.subjectAvg(s, 1) + '</b><span>Calculată din note, sem. I</span></div><div class="stat"><b>' + AG.subjectAvg(s, 2) + '</b><span>Calculată din note, sem. II</span></div><div class="stat"><b>' + AG.overallAvg(D, 1) + '</b><span>Media generală sem. I</span></div></div>';
     const view = s.grades.slice().sort((a,b) => String(a.date).localeCompare(String(b.date)));
     h += editor(view, [
       { k:'date', label:'Data', type:'date', w:'160px' },
@@ -231,6 +236,17 @@ function quickGrade(){
   if (!d || !v) { toast('Completează data și nota.'); return; }
   const s = D.subjects.find(x => x.name === name); if (!s) return;
   s.grades.push({ date:d, value:v }); curSubject = D.subjects.indexOf(s); setDirty(true); render(); toast('Notă adăugată la ' + name);
+}
+function editAvg(n, v){
+  const s = D.subjects[curSubject]; s.avg = Object.assign({}, s.avg);
+  if (v.trim()) s.avg[n] = v.trim(); else delete s.avg[n];
+  setDirty(true);
+}
+function quickAvg(){
+  const name = $('qmS').value, n = +$('qmN').value, v = $('qmV').value.trim();
+  if (!v) { toast('Completează media.'); return; }
+  const i = D.subjects.findIndex(x => x.name === name); if (i < 0) return;
+  curSubject = i; editAvg(n, v); render(); toast('Medie pusă la ' + name);
 }
 
 function addGradeRow(){ D.subjects[curSubject].grades.push({ date: AG.today(), value: '' }); setDirty(true); render(); }
